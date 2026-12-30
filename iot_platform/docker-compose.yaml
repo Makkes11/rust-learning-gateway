@@ -1,3 +1,4 @@
+
 services:
   gateway:
     build:
@@ -21,6 +22,7 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
 
   telemetry:
     build:
@@ -29,16 +31,15 @@ services:
     container_name: telemetry
     environment:
       RUST_LOG: debug
-      MQTT_HOST: ${MQTT_HOST}
-      MQTT_PORT: ${MQTT_PORT}
+      MQTT_HOST: ${MQTT_HOST:-mqtt}
+      MQTT_PORT: ${MQTT_PORT:-1883}
       DATABASE_URL: ${DATABASE_URL}
     depends_on:
-      gateway:
-        condition: service_healthy
       mqtt:
         condition: service_healthy
-      modbus-sim:
-        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 
   modbus-sim:
     image: oitc/modbus-server
@@ -63,7 +64,7 @@ services:
   postgres:
     image: postgres:16
     container_name: telemetry-postgres
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -71,6 +72,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./telemetry/db/init:/docker-entrypoint-initdb.d/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
 volumes:
   postgres_data:
