@@ -4,6 +4,6 @@ target/
 node_modules/
 
 # Local secrets and environment
-.env
-.env.*
-!.env.example
+iot_platform/.env
+iot_platform/.env.*
+!iot_platform/.env.example
