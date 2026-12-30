@@ -1,2 +1,9 @@
+# Build output
+dist/
 target/
 node_modules/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
