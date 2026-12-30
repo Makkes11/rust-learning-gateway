@@ -9,7 +9,7 @@ services:
     volumes:
       - ./gateway/config.toml:/config.toml
     environment:
-      - RUST_LOG=info
+      RUST_LOG: info
     depends_on:
       mqtt:
         condition: service_healthy
@@ -28,10 +28,10 @@ services:
       dockerfile: telemetry/Dockerfile
     container_name: telemetry
     environment:
-      - RUST_LOG=debug
-      - MQTT_HOST=mqtt
-      - MQTT_PORT=1883
-      - DATABASE_URL=postgres://telemetry_user:***REMOVED***@telemetry-postgres:5432/telemetry_db
+      RUST_LOG: debug
+      MQTT_HOST: ${MQTT_HOST}
+      MQTT_PORT: ${MQTT_PORT}
+      DATABASE_URL: ${DATABASE_URL}
     depends_on:
       gateway:
         condition: service_healthy
@@ -43,8 +43,6 @@ services:
   modbus-sim:
     image: oitc/modbus-server
     container_name: modbus-sim
-    ports:
-      - "5020:5020"
     volumes:
       - ./gateway/modbus.json:/modbus.json
     command: ["-f", "/modbus.json"]
@@ -53,8 +51,6 @@ services:
   mqtt:
     image: eclipse-mosquitto:2.0
     container_name: mqtt
-    ports:
-      - "1883:1883"
     volumes:
       - ./gateway/mosquitto.conf:/mosquitto/config/mosquitto.conf
     healthcheck:
@@ -69,11 +65,9 @@ services:
     container_name: telemetry-postgres
     restart: always
     environment:
-      POSTGRES_USER: telemetry_user
-      POSTGRES_PASSWORD: ***REMOVED***
-      POSTGRES_DB: telemetry_db
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./telemetry/db/init:/docker-entrypoint-initdb.d/
